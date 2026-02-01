@@ -31,6 +31,8 @@ import { CustomerResultsModal } from "@/components/customer-results-modal"
 
 import { VCReportModal } from "@/components/vc-report-modal"
 import { VCFeedbackCard } from "@/components/vc-feedback-card"
+import { CertificateModal } from "@/components/certificate-modal"
+import { Certificate } from "@/lib/store"
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -43,6 +45,9 @@ export default function DashboardPage() {
     expandedModuleId,
     setExpandedModule,
     calculateGlobalProgress,
+    certificate,
+    setCertificate,
+    founder,
   } = useAppStore()
 
 
@@ -50,6 +55,7 @@ export default function DashboardPage() {
   const [isVisible, setIsVisible] = useState(false)
   const [isFounderModalOpen, setIsFounderModalOpen] = useState(false)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
+  const [isCertificateModalOpen, setIsCertificateModalOpen] = useState(false)
   const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null)
 
   // Research Agent State
@@ -139,6 +145,22 @@ export default function DashboardPage() {
 
     setTimeout(() => setIsVisible(true), 50)
   }, [dashboardUnlocked, router, expandedModuleId, setExpandedModule, vcReport])
+
+  // Certificate Unlock Logic
+  useEffect(() => {
+    // Requirements: All modules complete (100%), VC Call completed, VC Report exists
+    if (globalProgress === 100 && vcCallCompleted && vcReport && !certificate) {
+      const newCert: Certificate = {
+        id: crypto.randomUUID(),
+        issueDate: new Date().toISOString(),
+        founderName: founder.name || "Valued Founder",
+        courseTitle: "Sequoia Launchpad Graduate",
+        badges: vcReport.strengths || []
+      }
+      setCertificate(newCert)
+      setIsCertificateModalOpen(true)
+    }
+  }, [globalProgress, vcCallCompleted, vcReport, certificate, setCertificate, founder.name])
 
   if (!dashboardUnlocked) return null
 
@@ -408,6 +430,14 @@ export default function DashboardPage() {
         onClose={() => setIsReportModalOpen(false)}
         report={vcReport}
       />
+
+      {certificate && (
+        <CertificateModal
+          isOpen={isCertificateModalOpen}
+          onClose={() => setIsCertificateModalOpen(false)}
+          certificate={certificate}
+        />
+      )}
     </main>
   )
 }

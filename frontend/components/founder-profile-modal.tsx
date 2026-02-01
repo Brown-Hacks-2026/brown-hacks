@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { User, X, Edit3, Sparkles } from "lucide-react"
+import { User, X, Edit3, Sparkles, Award } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { useAppStore } from "@/lib/store"
 import { cn } from "@/lib/utils"
+import { CertificateModal } from "@/components/certificate-modal"
 
 interface FounderProfileModalProps {
   isOpen: boolean
@@ -15,8 +16,9 @@ interface FounderProfileModalProps {
 }
 
 export function FounderProfileModal({ isOpen, onClose }: FounderProfileModalProps) {
-  const { founder, setFounder } = useAppStore()
+  const { founder, setFounder, certificate } = useAppStore()
   const [isEditing, setIsEditing] = useState(false)
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false)
   const [localFounder, setLocalFounder] = useState(founder)
 
   const handleSave = () => {
@@ -159,6 +161,21 @@ export function FounderProfileModal({ isOpen, onClose }: FounderProfileModalProp
                   )}
                 </div>
 
+                {/* Certificate Section */}
+                {certificate && (
+                  <div className="p-4 rounded-xl bg-gradient-to-r from-indigo-500/10 to-purple-500/10 border border-indigo-500/20">
+                     <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                           <Award className="w-4 h-4 text-indigo-500" />
+                           <span className="text-sm font-medium text-foreground">Certifications</span>
+                        </div>
+                        <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => setIsCertificateOpen(true)}>View</Button>
+                     </div>
+                     <p className="text-sm font-semibold">{certificate.courseTitle}</p>
+                     <p className="text-xs text-muted-foreground">Issued: {new Date(certificate.issueDate).toLocaleDateString()}</p>
+                  </div>
+                )}
+
                 <Button 
                   variant="outline" 
                   onClick={() => setIsEditing(true)} 
@@ -172,6 +189,14 @@ export function FounderProfileModal({ isOpen, onClose }: FounderProfileModalProp
           </div>
         </div>
       </div>
+
+      {certificate && (
+        <CertificateModal
+          isOpen={isCertificateOpen}
+          onClose={() => setIsCertificateOpen(false)}
+          certificate={certificate}
+        />
+      )}
     </>
   )
 }
