@@ -49,6 +49,14 @@ export interface FounderProfile {
   background: string
 }
 
+export interface Certificate {
+  id: string
+  issueDate: string
+  founderName: string
+  courseTitle: string
+  badges: string[]
+}
+
 export interface DashboardCard {
   id: string
   type: "specs" | "customer" | "gtm" | "tech" | "pmf"
@@ -107,6 +115,10 @@ export interface AppState {
   setVcCallCompleted: (completed: boolean) => void
   customerCallCompleted: boolean
   setCustomerCallCompleted: (completed: boolean) => void
+
+  // Certificate
+  certificate: Certificate | null
+  setCertificate: (certificate: Certificate) => void
 
   // New structured dashboard
   modules: Record<ModuleId, Module>
@@ -268,6 +280,10 @@ export const useAppStore = create<AppState>()(
       setVcCallCompleted: (completed) => set({ vcCallCompleted: completed }),
       customerCallCompleted: false,
       setCustomerCallCompleted: (completed) => set({ customerCallCompleted: completed }),
+
+      // Certificate
+      certificate: null,
+      setCertificate: (certificate) => set({ certificate }),
 
       // New structured dashboard
       modules: initialModules,
