@@ -158,41 +158,9 @@ export default function VcCallPage() {
 
   const fetchToken = useCallback(async () => {
     try {
-      // Gather context from modules to "autofill" the VC's knowledge
-      const getModuleSummary = (moduleId: string) => {
-         const m = modules[moduleId as keyof typeof modules];
-         if (!m) return "";
-         // Simple extraction of completed answers
-         return m.subsections.flatMap((s: Subsection) => s.questions)
-            .filter((q: Question) => q.value && q.value.length > 0)
-            .map((q: Question) => `${q.label}: ${Array.isArray(q.value) ? q.value.join(", ") : q.value}`)
-            .join("; ");
-      };
-
-      const contextData = {
-         problem: getModuleSummary('problem'),
-         customer: getModuleSummary('customer'),
-         solution: getModuleSummary('product'),
-         market: getModuleSummary('market'),
-         founderName: founder.name
-      };
-
-      // Serialize context for the agent
-      // Note: We might run into URL length limits if we put too much in query params.
-      // Ideally this goes in the body or a separate state store the agent can access.
-      // For now, we'll keep it simple but truncated if needed.
-
-      // Use POST to avoid URL length limits with the context data
-      const response = await fetch('/api/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          room: roomName,
-          mode: "vc",
-          idea: idea || "",
-          context: JSON.stringify(contextData)
-        })
-      })
+      const response = await fetch(
+        `/api/token?room=${roomName}&username=${encodeURIComponent("Founder")}&idea=${encodeURIComponent(idea || "")}&mode=vc`
+      )
       const data = await response.json()
       
       if (!response.ok) {
@@ -204,7 +172,7 @@ export default function VcCallPage() {
     } catch (err) {
       console.error("Failed to fetch token:", err)
     }
-  }, [roomName, idea, modules, founder.name])
+  }, [roomName, idea])
 
   const startCall = useCallback(async () => {
     await fetchToken()
