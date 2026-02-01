@@ -9,12 +9,23 @@ export type InsightCategory = "problem" | "solution" | "market" | "competition" 
 
 export type CardSource = "mentorship" | "vc" | "customer" | null
 
+export interface InvestmentMemo {
+  executiveSummary: string
+  companyOverview: string
+  marketOpportunity: string
+  competitionAndMoat: string
+  team: string
+  keyRisks: string
+  dealDynamics: string
+}
+
 export interface VCReport {
   diagnosis: string
   strengths: string[]
   gaps: string[]
   terrifyingQuestions: string[]
   nextSteps: string[]
+  investmentMemo?: InvestmentMemo
 }
 
 export interface Insight {

@@ -898,7 +898,7 @@ class Assistant(Agent):
         transcript = "\n".join([f"{msg['role']}: {msg['content']}" for msg in self.chat_history])
         
         prompt = f"""
-        Based on the following VC Pitch conversation, generate a structured report for the founder.
+        Based on the following VC Pitch conversation, generate a structured report for the founder AND a detailed Investment Memo.
         
         Format the output as a JSON object with this EXACT structure:
         {{
@@ -906,7 +906,16 @@ class Assistant(Agent):
             "strengths": ["Strength 1", "Strength 2", "Strength 3"],
             "gaps": ["Gap 1", "Gap 2", "Gap 3", "Gap 4", "Gap 5"],
             "terrifyingQuestions": ["Unanswered Question 1", "Unanswered Question 2"],
-            "nextSteps": ["Actionable Step 1", "Actionable Step 2", "Actionable Step 3"]
+            "nextSteps": ["Actionable Step 1", "Actionable Step 2", "Actionable Step 3"],
+            "investmentMemo": {{
+                "executiveSummary": "A concise summary of the opportunity and recommendation.",
+                "companyOverview": "Problem, Solution, and Product description.",
+                "marketOpportunity": "Market size, trends, and 'Why Now'.",
+                "competitionAndMoat": "Competitive landscape and structural advantages.",
+                "team": "Founder-Market Fit and team composition.",
+                "keyRisks": "Main risks and potential mitigations.",
+                "dealDynamics": "Recommendation on whether to invest, wait, or pass, with reasoning."
+            }}
         }}
         
         TRANSCRIPT:
