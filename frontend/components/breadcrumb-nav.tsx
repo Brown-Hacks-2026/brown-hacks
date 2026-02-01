@@ -3,7 +3,7 @@
 import React from "react"
 
 import Link from "next/link"
-import { ChevronRight, Lightbulb, MessageSquare, LayoutDashboard } from "lucide-react"
+import { ChevronRight, Lightbulb, MessageSquare, LayoutDashboard, FileText } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 interface BreadcrumbStep {
@@ -16,7 +16,7 @@ interface BreadcrumbStep {
 }
 
 interface BreadcrumbNavProps {
-  currentStep: "idea" | "mentorship" | "dashboard"
+  currentStep: "idea" | "mentorship" | "dashboard" | "investor-memo"
   className?: string
 }
 
@@ -36,7 +36,7 @@ export function BreadcrumbNav({ currentStep, className }: BreadcrumbNavProps) {
       icon: <MessageSquare className="w-3.5 h-3.5" />,
       href: "/mentorship",
       current: currentStep === "mentorship",
-      completed: currentStep === "dashboard",
+      completed: currentStep === "dashboard" || currentStep === "investor-memo",
     },
     {
       id: "dashboard",
@@ -44,9 +44,20 @@ export function BreadcrumbNav({ currentStep, className }: BreadcrumbNavProps) {
       icon: <LayoutDashboard className="w-3.5 h-3.5" />,
       href: "/dashboard",
       current: currentStep === "dashboard",
-      completed: false,
+      completed: currentStep === "investor-memo",
     },
   ]
+
+  if (currentStep === "investor-memo") {
+      steps.push({
+          id: "investor-memo",
+          label: "Memo",
+          icon: <FileText className="w-3.5 h-3.5" />,
+          href: "/investor-memo",
+          current: true,
+          completed: false
+      })
+  }
 
   return (
     <nav className={cn("flex items-center", className)} aria-label="Breadcrumb">

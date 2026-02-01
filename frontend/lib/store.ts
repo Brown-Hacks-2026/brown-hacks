@@ -155,7 +155,7 @@ const defaultDashboardCards: DashboardCard[] = [
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       // Idea
       idea: "",
       setIdea: (idea) => set({ idea }),
@@ -352,7 +352,7 @@ export const useAppStore = create<AppState>()(
         }),
 
       calculateModuleProgress: (moduleId) => {
-        const state = useAppStore.getState()
+        const state = get()
         const module = state.modules[moduleId]
         const allQuestions = module.subsections
           .flatMap(s => s.questions)
@@ -364,7 +364,7 @@ export const useAppStore = create<AppState>()(
       },
 
       calculateGlobalProgress: () => {
-        const state = useAppStore.getState()
+        const state = get()
         const moduleIds: ModuleId[] = ['founder', 'problem', 'customer', 'product', 'market']
         const totalProgress = moduleIds.reduce((sum, id) => {
           return sum + state.modules[id].completionPercentage

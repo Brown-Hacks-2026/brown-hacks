@@ -954,9 +954,10 @@ async def my_agent(ctx: agents.JobContext):
     await ctx.connect()
     await ctx.wait_for_participant()
     
-    # Extract startup idea and agent mode from participant metadata
+    # Extract startup idea, agent mode, and additional context from participant metadata
     startup_idea = None
     agent_mode = "mentor"
+    autofill_context = None
     
     for participant in ctx.room.remote_participants.values():
         if participant.metadata:
@@ -964,6 +965,13 @@ async def my_agent(ctx: agents.JobContext):
                 metadata = json.loads(participant.metadata)
                 startup_idea = metadata.get("startupIdea")
                 agent_mode = metadata.get("agentMode", "mentor")
+                # Context is passed as a stringified JSON in the "context" field
+                if metadata.get("context"):
+                    try:
+                        autofill_context = json.loads(metadata.get("context"))
+                    except:
+                        autofill_context = metadata.get("context") # Fallback if just a string
+
                 if startup_idea or agent_mode:
                     break
             except json.JSONDecodeError:
@@ -988,6 +996,31 @@ async def my_agent(ctx: agents.JobContext):
             logger.warning(f"[MEM0] Initial fetch timed out - proceeding without priming")
         except Exception as e:
             logger.error(f"[MEM0] Failed to fetch initial context: {e}")
+
+    # --- AUTOFILL CONTEXT INJECTION ---
+    if autofill_context:
+        context_str = ""
+        if isinstance(autofill_context, dict):
+             if autofill_context.get("founderName"):
+                 context_str += f"FOUNDER NAME: {autofill_context.get('founderName')}\n"
+             if autofill_context.get("problem"):
+                 context_str += f"THE PROBLEM: {autofill_context.get('problem')}\n"
+             if autofill_context.get("solution"):
+                 context_str += f"THE SOLUTION: {autofill_context.get('solution')}\n"
+             if autofill_context.get("market"):
+                 context_str += f"THE MARKET: {autofill_context.get('market')}\n"
+             if autofill_context.get("customer"):
+                 context_str += f"THE CUSTOMER: {autofill_context.get('customer')}\n"
+        else:
+             context_str = f"ADDITIONAL CONTEXT: {autofill_context}"
+
+        logger.info(f"Injecting autofill context: {context_str[:100]}...")
+
+        formatted_context = f"\n=== DASHBOARD CONTEXT ===\n{context_str}\n=========================\n"
+        if initial_memory_context:
+            initial_memory_context += formatted_context
+        else:
+            initial_memory_context = formatted_context
 
     # --- SESSION SETUP ---
     # Using Gemini Live API
@@ -1079,6 +1112,8 @@ async def my_agent(ctx: agents.JobContext):
     if startup_idea:
         if agent_mode == "vc":
             greeting = f"Alright, I'm listening. You're building {startup_idea}. Pitch me."
+            if autofill_context:
+                 greeting += " I see you've already done some work on the problem and customer. Let's see if it holds up."
         else:
             greeting = f"Greet the founder warmly. They're building: \"{startup_idea}\". Say something like \"Hey! Interesting space. Tell me more about what you're building.\" Keep it brief and natural."
     else:

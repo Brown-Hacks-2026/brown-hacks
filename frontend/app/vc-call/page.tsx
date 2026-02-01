@@ -7,6 +7,7 @@ import { ArrowRight, Phone, PhoneOff, DollarSign } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { StepIndicator } from "@/components/step-indicator"
 import { useAppStore } from "@/lib/store"
+import { Subsection, Question } from "@/lib/dashboard-types"
 import { cn } from "@/lib/utils"
 import {
   LiveKitRoom,
@@ -121,7 +122,9 @@ export default function VcCallPage() {
     idea, 
     setIdea,
     setVcCallCompleted,
-    dashboardUnlocked 
+    dashboardUnlocked,
+    modules,
+    founder
   } = useAppStore()
 
   const [isVisible, setIsVisible] = useState(false)
@@ -155,13 +158,41 @@ export default function VcCallPage() {
 
   const fetchToken = useCallback(async () => {
     try {
-      // Include the startup idea and mode='vc' in the token request
-      const params = new URLSearchParams({
-        room: roomName,
-        mode: "vc",
-        ...(idea && { idea }),
+      // Gather context from modules to "autofill" the VC's knowledge
+      const getModuleSummary = (moduleId: string) => {
+         const m = modules[moduleId as keyof typeof modules];
+         if (!m) return "";
+         // Simple extraction of completed answers
+         return m.subsections.flatMap((s: Subsection) => s.questions)
+            .filter((q: Question) => q.value && q.value.length > 0)
+            .map((q: Question) => `${q.label}: ${Array.isArray(q.value) ? q.value.join(", ") : q.value}`)
+            .join("; ");
+      };
+
+      const contextData = {
+         problem: getModuleSummary('problem'),
+         customer: getModuleSummary('customer'),
+         solution: getModuleSummary('product'),
+         market: getModuleSummary('market'),
+         founderName: founder.name
+      };
+
+      // Serialize context for the agent
+      // Note: We might run into URL length limits if we put too much in query params.
+      // Ideally this goes in the body or a separate state store the agent can access.
+      // For now, we'll keep it simple but truncated if needed.
+
+      // Use POST to avoid URL length limits with the context data
+      const response = await fetch('/api/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          room: roomName,
+          mode: "vc",
+          idea: idea || "",
+          context: JSON.stringify(contextData)
+        })
       })
-      const response = await fetch(`/api/token?${params.toString()}`)
       const data = await response.json()
       
       if (!response.ok) {
@@ -173,7 +204,7 @@ export default function VcCallPage() {
     } catch (err) {
       console.error("Failed to fetch token:", err)
     }
-  }, [roomName, idea])
+  }, [roomName, idea, modules, founder.name])
 
   const startCall = useCallback(async () => {
     await fetchToken()

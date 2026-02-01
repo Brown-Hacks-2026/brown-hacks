@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react"
 import { useAppStore } from "@/lib/store"
 import { sequoiaResources } from "@/lib/dashboard-data"
+import { Subsection, Question } from "@/lib/dashboard-types"
 import { cn } from "@/lib/utils"
 import {
   X,
@@ -69,8 +70,8 @@ export function ResourceDrawer() {
   const currentModuleId = expandedModuleId || activeModuleId
   const currentQuestion = currentModuleId && activeResourceQuestionId
     ? modules[currentModuleId]?.subsections
-        .flatMap(s => s.questions)
-        .find(q => q.id === activeResourceQuestionId)
+        .flatMap((s: Subsection) => s.questions)
+        .find((q: Question) => q.id === activeResourceQuestionId)
     : null
 
   // Filter resources
